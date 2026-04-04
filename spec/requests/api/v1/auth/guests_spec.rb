@@ -27,7 +27,7 @@ RSpec.describe "Api::V1::Auth::Guests", type: :request do
       end
 
       describe 'jti' do
-        UUID_REGEX = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
+        UUID_REGEX_FOR_JTI = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
         before { 
           token   = JSON.parse(response.body)['token']
@@ -36,7 +36,7 @@ RSpec.describe "Api::V1::Auth::Guests", type: :request do
         }
 
         it 'value is a valid UUID' do
-          expect(@jti).to match(UUID_REGEX)
+          expect(@jti).to match(UUID_REGEX_FOR_JTI)
         end
 
         it 'length is correct' do

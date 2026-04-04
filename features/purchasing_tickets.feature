@@ -13,9 +13,7 @@ Scenario: Purchasing tickets as a guest
   When I get details of a single performance
   Then I should see the details of the performance including show and venue
   When I view the the seats for the performance
-  Then I should see the details of seats
-  And I should see the type of the seats
-  And I should see the purchase price of the seat
+  Then I should see the details of seats including the type and price of the seat
   When I select seats for the performance
   Then the service holds the seats for the customer
   When I entry my details to purchase the seats

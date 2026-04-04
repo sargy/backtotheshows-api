@@ -41,6 +41,27 @@
         }
       end
 
+      def seat_response(seat)
+        {
+          id:                  seat.id,
+          row_label:           seat.row_label,
+          seat_number:         seat.seat_number,
+          is_accessible:       seat.is_accessible,
+          has_restricted_view: seat.has_restricted_view,
+          notes:               seat.notes,
+          section: {
+            name:         seat.section_name,
+            section_type: seat.section_type
+          },
+          pricing: {
+            price_band: seat.price_band_name,
+            price:      seat.price.to_f,
+            currency:   seat.currency
+          }
+        }
+      end
+
+
 Given('tickets are on sale') do
   load Rails.root.join('db/seeds.rb')
 end
@@ -86,19 +107,30 @@ Then('I should see the details of the performance including show and venue') do
 end
 
 When('I view the the seats for the performance') do
-  pending # Write code here that turns the phrase above into concrete actions
+  get "/api/v1/performances/#{@performance_id}/seats"
+  @seats = JSON.parse(last_response.body)
+  expect(@seats.size).to eq(Performance.find(@performance_id).seats.count)
 end
 
-Then('I should see the details of seats') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('I should see the type of the seats') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('I should see the purchase price of the seat') do
-  pending # Write code here that turns the phrase above into concrete actions
+Then('I should see the details of seats including the type and price of the seat') do
+  seats = Seat
+    .joins(:section, seat_price_bands: :price_band)
+    .where(seat_price_bands: { performance_id: @performance_id })
+    .select(
+      "seats.id",
+      "seats.row_label",
+      "seats.seat_number",
+      "seats.is_accessible",
+      "seats.has_restricted_view",
+      "seats.notes",
+      "sections.name       AS section_name",
+      "sections.section_type",
+      "price_bands.name    AS price_band_name",
+      "price_bands.price",
+      "price_bands.currency"
+    )
+    .order("sections.display_order, seats.row_label, seats.seat_number")
+  expect(JSON.parse(seats.all.map { |s| seat_response(s) }.to_json)).to eq(@seats)
 end
 
 When('I select seats for the performance') do

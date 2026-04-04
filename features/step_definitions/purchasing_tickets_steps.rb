@@ -1,3 +1,46 @@
+
+      def performance_summary(performance)
+        {
+          id:                   performance.id,
+          performance_datetime: performance.performance_datetime,
+          doors_open_datetime:  performance.doors_open_datetime,
+          status:               performance.status,
+          show: {
+            id:               performance.show.id,
+            title:            performance.show.title,
+            age_guidance:     performance.show.age_guidance,
+            duration_minutes: performance.show.duration_minutes
+          },
+          venue: {
+            id:      performance.venue.id,
+            name:    performance.venue.name,
+            address: performance.venue.address
+          }
+        }
+      end
+
+      def performance_detail(performance)
+        {
+          id:                   performance.id,
+          performance_datetime: performance.performance_datetime,
+          doors_open_datetime:  performance.doors_open_datetime,
+          status:               performance.status,
+          show: {
+            id:               performance.show.id,
+            title:            performance.show.title,
+            description:      performance.show.description,
+            age_guidance:     performance.show.age_guidance,
+            duration_minutes: performance.show.duration_minutes
+          },
+          venue: {
+            id:       performance.venue.id,
+            name:     performance.venue.name,
+            address:  performance.venue.address,
+            capacity: performance.venue.capacity
+          }
+        }
+      end
+
 Given('tickets are on sale') do
   load Rails.root.join('db/seeds.rb')
 end
@@ -21,27 +64,25 @@ Given('I am not a registered customer') do
 end
 
 When('I view the performances') do
-  pending # Write code here that turns the phrase above into concrete actions
+  get '/api/v1/performances'
+  @performances = JSON.parse(last_response.body)
 end
 
 Then('I should see all performances') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(@performances.size).to eq(Performance.all.count)
+
+  performances = Performance.includes(:show, :venue).order(:performance_datetime)
+  expect(JSON.parse(performances.all.map { |p| performance_summary(p) }.to_json)).to eq(@performances)
 end
 
 When('I get details of a single performance') do
-  pending # Write code here that turns the phrase above into concrete actions
+  @performance_id = @performances.first['id']
+  get "/api/v1/performances/#{@performance_id}"
+  @performance = JSON.parse(last_response.body)
 end
 
-Then('I should see the details of the performance') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('I should see the details of the show') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('I should see the details of the venue') do
-  pending # Write code here that turns the phrase above into concrete actions
+Then('I should see the details of the performance including show and venue') do
+  expect(JSON.parse(performance_detail(Performance.find(@performance_id)).to_json)).to eq(@performance)
 end
 
 When('I view the the seats for the performance') do

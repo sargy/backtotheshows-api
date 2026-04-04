@@ -67,9 +67,9 @@ RSpec.describe "Api::V1::Auth::Guests", type: :request do
       }.to change(Session, :count).by(1)
     end
 
-    it 'creates the session with an empty data hash' do
+    it 'creates the session with a data hash with is_guest set to true' do
       post "/api/v1/auth/guest"
-      expect(Session.last.data).to eq({})
+      expect(Session.last.data['is_guest']).to be true
     end
 
     it 'creates the session with last_seen_at set to now' do

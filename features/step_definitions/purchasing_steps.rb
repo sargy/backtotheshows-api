@@ -9,8 +9,8 @@ Given('I am not a registered customer') do
   post '/api/v1/auth/guest'
   expect(last_response.status).to eq(200)
 
-  token   = JSON.parse(last_response.body)['token']
-  decoded = JsonWebToken.decode(token)
+  @token   = JSON.parse(last_response.body)['token']
+  decoded = JsonWebToken.decode(@token)
   jti = decoded[:jti]
   expect(jti).to be_present
 

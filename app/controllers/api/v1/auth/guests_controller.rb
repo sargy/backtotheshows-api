@@ -5,7 +5,7 @@ class Api::V1::Auth::GuestsController < ApplicationController
 
     Session.create!(
       jti: jti,
-      data: {},
+      data: {is_guest: true},
       last_seen_at: Time.current,
       expires_at:   30.minutes.from_now
     )

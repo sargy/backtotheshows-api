@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_04_091360) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_04_172117) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_091360) do
     t.datetime "updated_at", null: false
     t.bigint "venue_id", null: false
     t.index ["venue_id"], name: "index_sections_on_venue_id"
+  end
+
+  create_table "sessions", primary_key: "jti", id: :string, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "last_seen_at"
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_sessions_on_expires_at"
+    t.index ["jti"], name: "index_sessions_on_jti", unique: true
   end
 
   create_table "shows", force: :cascade do |t|

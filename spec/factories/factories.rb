@@ -87,4 +87,19 @@ FactoryBot.define do
     association :price_band
   end
 
+  factory :session do
+    jti        { SecureRandom.uuid }
+    data       { {} }
+    last_seen_at { Time.current }
+    expires_at { 30.minutes.from_now }
+
+    trait :expired do
+      expires_at { 1.hour.ago }
+    end
+
+    trait :with_data do
+      data { { user_id: 1, is_guest: false, role: 'customer' } }
+    end
+  end
+
 end

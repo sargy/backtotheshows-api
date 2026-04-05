@@ -71,7 +71,7 @@ Given('I am not a registered customer') do
   @customer_email = Faker::Internet.email
 
   post '/api/v1/auth/guest'
-  expect(last_response.status).to eq(200)
+  expect(last_response.status).to eq(201)
 
   @token = JSON.parse(last_response.body)['token']
   header 'Authorization', "Bearer #{@token}"
@@ -88,6 +88,7 @@ end
 
 When('I view the performances') do
   get '/api/v1/performances'
+  expect(last_response.status).to eq(200)
   @performances = JSON.parse(last_response.body)
 end
 
@@ -101,6 +102,7 @@ end
 When('I get details of a single performance') do
   @performance_id = @performances.first['id']
   get "/api/v1/performances/#{@performance_id}"
+  expect(last_response.status).to eq(200)
   @performance = JSON.parse(last_response.body)
 end
 
@@ -110,6 +112,7 @@ end
 
 When('I view the the seats for the performance') do
   get "/api/v1/performances/#{@performance_id}/seats"
+  expect(last_response.status).to eq(200)
   @seats = JSON.parse(last_response.body)
   expect(@seats.size).to eq(Performance.find(@performance_id).seats.count)
 end
@@ -136,6 +139,8 @@ Then('I should see the details of seats including the type and price of the seat
 end
 
 When('I select seats for the performance') do
+  post "/api/v1/performances/#{@performance_id}/seats/#{@seats.first['id']}/hold"
+  expect(last_response.status).to eq(201)
   pending # Write code here that turns the phrase above into concrete actions
 end
 

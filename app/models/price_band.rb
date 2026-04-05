@@ -3,6 +3,7 @@ class PriceBand < ApplicationRecord
 
   has_many :seat_price_bands, dependent: :destroy
   has_many :seats,            through: :seat_price_bands
+  has_many :booking_seats
 
   validates :name,     presence: true
   validates :price,    presence: true,

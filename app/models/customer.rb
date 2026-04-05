@@ -1,4 +1,6 @@
 class Customer < ApplicationRecord
+  has_many :bookings, dependent: :destroy
+
   has_secure_password validations: false
 
   PHONE_REGEX = /\A[\+\d\s\(\)\-]{7,20}\z/

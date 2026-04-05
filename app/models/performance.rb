@@ -6,6 +6,7 @@ class Performance < ApplicationRecord
   has_many :seat_price_bands, dependent: :destroy
   has_many :seats,            through: :seat_price_bands
   has_many :seat_availabilities, dependent: :destroy
+  has_many :bookings, dependent: :destroy
 
   STATUSES = %w[scheduled cancelled sold_out].freeze
 

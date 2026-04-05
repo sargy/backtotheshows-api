@@ -10,9 +10,39 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_05_132501) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_05_185327) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "booking_seats", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "price_band_id", null: false
+    t.decimal "price_paid", precision: 8, scale: 2, null: false
+    t.bigint "seat_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id", "seat_id"], name: "index_booking_seats_on_booking_id_and_seat_id", unique: true
+    t.index ["booking_id"], name: "index_booking_seats_on_booking_id"
+    t.index ["price_band_id"], name: "index_booking_seats_on_price_band_id"
+    t.index ["seat_id"], name: "index_booking_seats_on_seat_id"
+  end
+
+  create_table "bookings", force: :cascade do |t|
+    t.datetime "booked_at", null: false
+    t.string "booking_reference", null: false
+    t.string "booking_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.bigint "customer_id", null: false
+    t.string "delivery_method", null: false
+    t.bigint "performance_id", null: false
+    t.decimal "total_amount", precision: 8, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_reference"], name: "index_bookings_on_booking_reference", unique: true
+    t.index ["booking_status"], name: "index_bookings_on_booking_status"
+    t.index ["customer_id", "performance_id"], name: "index_bookings_on_customer_id_and_performance_id"
+    t.index ["customer_id"], name: "index_bookings_on_customer_id"
+    t.index ["performance_id"], name: "index_bookings_on_performance_id"
+  end
 
   create_table "customers", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -24,6 +54,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_05_132501) do
     t.string "phone", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_customers_on_email_address", unique: true
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.decimal "amount", precision: 8, scale: 2, null: false
+    t.datetime "authorised_at", null: false
+    t.bigint "booking_id", null: false
+    t.datetime "captured_at"
+    t.string "card_last_four"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "GBP", null: false
+    t.string "payment_provider", null: false
+    t.string "provider_transaction_id", null: false
+    t.string "status", default: "authorised", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_payments_on_booking_id"
+    t.index ["provider_transaction_id"], name: "index_payments_on_provider_transaction_id", unique: true
+    t.index ["status"], name: "index_payments_on_status"
   end
 
   create_table "performances", force: :cascade do |t|
@@ -124,6 +171,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_05_132501) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "booking_seats", "bookings"
+  add_foreign_key "booking_seats", "price_bands"
+  add_foreign_key "booking_seats", "seats"
+  add_foreign_key "bookings", "customers"
+  add_foreign_key "bookings", "performances"
+  add_foreign_key "payments", "bookings"
   add_foreign_key "performances", "shows"
   add_foreign_key "performances", "venues"
   add_foreign_key "price_bands", "performances"

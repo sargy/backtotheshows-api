@@ -1,9 +1,3 @@
-Given('a seat exists') do
-  @venue   = create(:venue)
-  @section = create(:section, venue: @venue)
-  @seat    = create(:seat, section: @section)
-end
-
 Given('a performance exists for that seat\'s venue') do
   @show        = create(:show)
   @performance = create(:performance, show: @show, venue: @venue)

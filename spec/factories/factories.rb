@@ -161,4 +161,85 @@ FactoryBot.define do
       password_confirmation { 'securepassword123' }
     end
   end
+
+  factory :booking do
+    association :customer
+    association :performance
+    booking_reference { "BTS-#{SecureRandom.alphanumeric(8).upcase}" }
+    booking_status    { 'pending' }
+    delivery_method   { 'email' }
+    total_amount      { 45.00 }
+    booked_at         { Time.current }
+
+    trait :pending do
+      booking_status { 'pending' }
+    end
+
+    trait :confirmed do
+      booking_status { 'confirmed' }
+    end
+
+    trait :cancelled do
+      booking_status { 'cancelled' }
+    end
+
+    trait :print do
+      delivery_method { 'print' }
+    end
+
+    trait :collect do
+      delivery_method { 'collect' }
+    end
+  end
+
+  factory :booking_seat do
+    association :booking
+    association :seat
+    association :price_band
+    price_paid { 45.00 }
+  end
+
+  factory :payment do
+    association :booking
+    payment_provider        { 'stripe' }
+    provider_transaction_id { "pi_#{SecureRandom.alphanumeric(24)}" }
+    amount                  { 45.00 }
+    currency                { 'GBP' }
+    status                  { 'authorised' }
+    card_last_four          { '4242' }
+    authorised_at           { Time.current }
+    captured_at             { nil }
+
+    trait :authorised do
+      status        { 'authorised' }
+      captured_at   { nil }
+    end
+
+    trait :captured do
+      status        { 'captured' }
+      captured_at   { Time.current }
+    end
+
+    trait :failed do
+      status        { 'failed' }
+      captured_at   { nil }
+    end
+
+    trait :refunded do
+      status        { 'refunded' }
+      captured_at   { Time.current }
+    end
+
+    trait :no_card do
+      card_last_four { nil }
+    end
+
+    trait :eur do
+      currency { 'EUR' }
+    end
+
+    trait :usd do
+      currency { 'USD' }
+    end
+  end
 end

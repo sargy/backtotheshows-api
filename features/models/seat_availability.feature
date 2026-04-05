@@ -90,21 +90,21 @@ Feature: SeatAvailability model
   Scenario: Placing a hold on an available seat
     Given an available seat availability exists
     When I place a hold with session jti "session-abc"
-    Then the seat availability status should be "held"
+    Then the seat availability status should be "held" - model
     And the held_by_session_id should be "session-abc"
-    And the held_until should be approximately 15 minutes from now
+    And the held_until should be approximately 15 minutes from now - model
 
   Scenario: Placing a hold with a custom duration
     Given an available seat availability exists
     When I place a hold with session jti "session-abc" for 30 minutes
-    Then the held_until should be approximately 30 minutes from now
+    Then the held_until should be approximately 30 minutes from now - model
 
   # ── release_hold! ─────────────────────────────────────────────────────────────
 
   Scenario: Releasing a hold sets status back to available
     Given a held seat availability exists
     When I release the hold
-    Then the seat availability status should be "available"
+    Then the seat availability status should be "available" - model
     And the held_until should be nil
     And the held_by_session_id should be nil
 
@@ -113,7 +113,7 @@ Feature: SeatAvailability model
   Scenario: Marking a held seat as sold
     Given a held seat availability exists
     When I mark the seat as sold
-    Then the seat availability status should be "sold"
+    Then the seat availability status should be "sold" - model
     And the held_until should be nil
     And the held_by_session_id should be nil
 

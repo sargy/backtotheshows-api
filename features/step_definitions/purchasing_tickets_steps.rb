@@ -73,17 +73,17 @@ Given('I am not a registered customer') do
   post '/api/v1/auth/guest'
   expect(last_response.status).to eq(201)
 
-  @token = JSON.parse(last_response.body)['token']
-  header 'Authorization', "Bearer #{@token}"
+  token = JSON.parse(last_response.body)['token']
+  header 'Authorization', "Bearer #{token}"
 
-  decoded = JsonWebToken.decode(@token)
-  jti = decoded[:jti]
-  expect(jti).to be_present
+  decoded = JsonWebToken.decode(token)
+  @jti = decoded[:jti]
+  expect(@jti).to be_present
 
-  session = Session.find_by(jti: jti)
+  session = Session.find_by(jti: @jti)
   
   expect(session).to be_present
-  expect(session.jti).to eq(jti)
+  expect(session.jti).to eq(@jti)
 end
 
 When('I view the performances') do
@@ -141,11 +141,12 @@ end
 When('I select seats for the performance') do
   post "/api/v1/performances/#{@performance_id}/seats/#{@seats.first['id']}/hold"
   expect(last_response.status).to eq(201)
-  pending # Write code here that turns the phrase above into concrete actions
 end
 
 Then('the service holds the seats for the customer') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(SeatAvailability.count).to eq(1)
+  expect(SeatAvailability.first.seat.id).to eq(@seats.first['id'])
+  expect(SeatAvailability.all.first.held_by_session_id).to eq(@jti)
 end
 
 When('I entry my details to purchase the seats') do

@@ -224,7 +224,7 @@ end
 
 # ── State assertions ──────────────────────────────────────────────────────────
 
-Then('the seat availability status should be {string}') do |status|
+Then('the seat availability status should be {string} - model') do |status|
   expect(@sa.reload.status).to eq(status)
 end
 
@@ -240,7 +240,7 @@ Then('the held_until should be nil') do
   expect(@sa.reload.held_until).to be_nil
 end
 
-Then('the held_until should be approximately {int} minutes from now') do |mins|
+Then('the held_until should be approximately {int} minutes from now - model') do |mins|
   expect(@sa.reload.held_until)
     .to be_within(5.seconds).of(mins.minutes.from_now)
 end

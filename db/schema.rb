@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_04_172117) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_05_094447) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -34,6 +34,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_172117) do
     t.decimal "price"
     t.datetime "updated_at", null: false
     t.index ["performance_id"], name: "index_price_bands_on_performance_id"
+  end
+
+  create_table "seat_availabilities", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "held_by_session_id"
+    t.datetime "held_until"
+    t.bigint "performance_id", null: false
+    t.bigint "seat_id", null: false
+    t.string "status", default: "available", null: false
+    t.datetime "updated_at", null: false
+    t.index ["held_until"], name: "index_seat_availabilities_on_held_until"
+    t.index ["performance_id"], name: "index_seat_availabilities_on_performance_id"
+    t.index ["seat_id", "performance_id"], name: "index_seat_availabilities_on_seat_id_and_performance_id", unique: true
+    t.index ["seat_id"], name: "index_seat_availabilities_on_seat_id"
+    t.index ["status"], name: "index_seat_availabilities_on_status"
   end
 
   create_table "seat_price_bands", force: :cascade do |t|
@@ -100,6 +115,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_172117) do
   add_foreign_key "performances", "shows"
   add_foreign_key "performances", "venues"
   add_foreign_key "price_bands", "performances"
+  add_foreign_key "seat_availabilities", "performances"
+  add_foreign_key "seat_availabilities", "seats"
   add_foreign_key "seat_price_bands", "performances"
   add_foreign_key "seat_price_bands", "price_bands"
   add_foreign_key "seat_price_bands", "seats"

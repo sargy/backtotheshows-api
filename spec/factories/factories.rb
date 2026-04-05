@@ -102,4 +102,41 @@ FactoryBot.define do
     end
   end
 
+  factory :seat_availability do
+    association :seat
+    association :performance
+    status              { 'available' }
+    held_until          { nil }
+    held_by_session_id  { nil }
+
+    trait :available do
+      status             { 'available' }
+      held_until         { nil }
+      held_by_session_id { nil }
+    end
+
+    trait :held do
+      status             { 'held' }
+      held_until         { 15.minutes.from_now }
+      held_by_session_id { SecureRandom.uuid }
+    end
+
+    trait :held_expired do
+      status             { 'held' }
+      held_until         { 10.minutes.ago }
+      held_by_session_id { SecureRandom.uuid }
+    end
+
+    trait :sold do
+      status             { 'sold' }
+      held_until         { nil }
+      held_by_session_id { nil }
+    end
+
+    trait :unavailable do
+      status             { 'unavailable' }
+      held_until         { nil }
+      held_by_session_id { nil }
+    end
+  end
 end

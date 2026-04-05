@@ -23,6 +23,20 @@ Given('a scheduled performance exists for that show and venue') do
   )
 end
 
+Given('I have an active session') do
+  @session  = Session.create!(
+    jti:          SecureRandom.uuid,
+    data:         { is_guest: true },
+    last_seen_at: Time.current,
+    expires_at:   30.minutes.from_now
+  )
+  @token = JsonWebToken.encode(
+    jti:     @session.jti,
+    exp:     30.minutes.from_now.to_i
+  )
+  header 'Authorization', "Bearer #{@token}"
+end
+
 Then('the response status should be {int}') do |status|
   expect(last_response.status).to eq(status)
 end
@@ -41,4 +55,8 @@ end
 
 Then('the response should be an empty list') do
   expect(@json).to eq([])
+end
+
+Then('the response error code should be {string}') do |code|
+  expect(@json['code']).to eq(code)
 end

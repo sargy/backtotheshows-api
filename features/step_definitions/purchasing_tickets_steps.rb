@@ -67,7 +67,6 @@ Given('tickets are on sale') do
 end
 
 Given('I am not a registered customer') do
-  @customer_type = :unregistered
   @customer_email = Faker::Internet.email
 
   post '/api/v1/auth/guest'
@@ -150,11 +149,23 @@ Then('the service holds the seats for the customer') do
 end
 
 When('I entry my details to purchase the seats') do
-  pending # Write code here that turns the phrase above into concrete actions
+  post '/api/v1/customers', base_params(email_address: @customer_email)
+  expect(last_response.status).to eq(201)
 end
 
 Then('the service captures the customer details') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(Customer.count).to eq(1)
+  expect(Customer.first.email_address).to eq(@customer_email)
+  expect(Customer.first.first_name).to eq('John')
+  expect(Customer.first.last_name).to eq('Smith')
+  expect(Customer.first.phone).to eq('07700900123')
+  expect(Customer.first.is_guest).to eq(true)
+  
+  expect(Session.first.data['customer_id']).to eq(Customer.first.id)
+  expect(Session.first.data['email_address']).to eq(@customer_email)
+  expect(Session.first.data['first_name']).to eq('John')
+  expect(Session.first.data['last_name']).to eq('Smith')
+  expect(Session.first.data['is_guest']).to eq(true)
 end
 
 Then('the service creates a booking') do

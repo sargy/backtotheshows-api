@@ -139,4 +139,26 @@ FactoryBot.define do
       held_by_session_id { nil }
     end
   end
+
+  factory :customer do
+    email_address         { Faker::Internet.unique.email }
+    first_name            { Faker::Name.first_name }
+    last_name             { Faker::Name.last_name }
+    phone                 { '07700900123' }
+    is_guest              { false }
+    password              { 'password123' }
+    password_confirmation { 'password123' }
+
+    trait :guest do
+      is_guest              { true }
+      password              { nil }
+      password_confirmation { nil }
+    end
+
+    trait :registered do
+      is_guest              { false }
+      password              { 'securepassword123' }
+      password_confirmation { 'securepassword123' }
+    end
+  end
 end

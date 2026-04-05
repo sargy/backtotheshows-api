@@ -14,20 +14,6 @@ Given('the seat is assigned to the performance via the price band') do
   )
 end
 
-Given('I have an active session') do
-  @session  = Session.create!(
-    jti:          SecureRandom.uuid,
-    data:         { is_guest: true },
-    last_seen_at: Time.current,
-    expires_at:   30.minutes.from_now
-  )
-  @token = JsonWebToken.encode(
-    jti:     @session.jti,
-    exp:     24.hours.from_now.to_i
-  )
-  header 'Authorization', "Bearer #{@token}"
-end
-
 # ── Seat state setup ──────────────────────────────────────────────────────────
 
 Given('the seat is already held by my session') do
@@ -126,10 +112,6 @@ end
 
 Then('the response message should be {string}') do |message|
   expect(@json['message']).to eq(message)
-end
-
-Then('the response error code should be {string}') do |code|
-  expect(@json['code']).to eq(code)
 end
 
 Then('the response should include the seat id') do

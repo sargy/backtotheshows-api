@@ -72,14 +72,18 @@ Set the following to allow rails access to the local database. The user needs th
 
 ```
 BACKTOTHESHOWS_API_DATABASE_USERNAME=postgres
+export BACKTOTHESHOWS_API_DATABASE_USERNAME
 BACKTOTHESHOWS_API_DATABASE_PASSWORD=password
+export BACKTOTHESHOWS_API_DATABASE_PASSWORD
 ```
 
 ### Installation
 
 ```
-git clone https://github.com/sargy/back_to_the_shows
+git clone https://github.com/sargy/backtotheshows-api.git
 cd back_to_the_shows
+
+rbenv shell 3.4.9
 
 bundle install
 

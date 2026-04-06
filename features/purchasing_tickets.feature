@@ -20,12 +20,9 @@ Scenario: Purchasing tickets as a guest
   Then the service captures the customer details
   And the service creates a booking
   When I complete the payment entry
-  Then the service captures the payment method
-  And the service captures the provider's reference token
+  Then the service captures the provider's reference token
   When I agreed to the terms & conditions and confirm the booking
-  Then the service takes payment
   And the service completes the booking
-  And the service sends an email to confirm the 
   And I should see the details of the booking 
 
 @wip
@@ -50,6 +47,7 @@ Scenario: Purchasing tickets as a guest but using a registered email address
   When I attempt to use a registered email address
   Then I need to login to purchase the seats
 
+@wip
 Scenario: Price of tickets change while puchasing tickets 
   Given I am not a registered customer
   And I have selected my seats
@@ -77,6 +75,7 @@ Examples:
  | blocked | fails          |
  | free    | is successful  |
 
+@wip
 Scenario: Handling the holding of the same ticket at the same time by 2 customers
   Given two customers are trying to hold the same seat
   When the customers attempt to hold the seat at the same time

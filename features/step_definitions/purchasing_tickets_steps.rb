@@ -169,37 +169,36 @@ Then('the service captures the customer details') do
 end
 
 Then('the service creates a booking') do
-  pending # Write code here that turns the phrase above into concrete actions
+  post '/api/v1/bookings',
+    'performance_id'  => @performance_id,
+    'seat_ids[]'      => ["#{@seats.first['id']}"],
+    'delivery_method' => 'email'
+  expect(last_response.status).to eq(201)
+  @booking_id = JSON.parse(last_response.body)['booking']['id']
 end
 
 When('I complete the payment entry') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('the service captures the payment method') do
-  pending # Write code here that turns the phrase above into concrete actions
+  post "/api/v1/bookings/#{@booking_id}/payment",
+    'provider_token' => 'tok_visa'
+  expect(last_response.status).to eq(201)
 end
 
 Then('the service captures the provider\'s reference token') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(Payment.first.provider_transaction_id).to eq(JSON.parse(last_response.body)['payment']['provider_transaction_id'])
 end
 
 When('I agreed to the terms & conditions and confirm the booking') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('the service takes payment') do
-  pending # Write code here that turns the phrase above into concrete actions
+  post "/api/v1/bookings/#{@booking_id}/confirm",
+    'terms_accepted' => 'true'
+  expect(last_response.status).to eq(200)
 end
 
 Then('the service completes the booking') do
-  pending # Write code here that turns the phrase above into concrete actions
-end
-
-Then('the service sends an email to confirm the') do
-  pending # Write code here that turns the phrase above into concrete actions
+  expect(JSON.parse(last_response.body)['message']).to eq('Booking confirmed. Your tickets have been issued.')
 end
 
 Then('I should see the details of the booking') do
-  pending # Write code here that turns the phrase above into concrete actions
+  get "/api/v1/bookings/#{@booking_id}"
+  expect(last_response.status).to eq(200)
+  expect(JSON.parse(last_response.body)['booking']['booking_status']).to eq('confirmed')
 end

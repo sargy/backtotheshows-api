@@ -10,6 +10,13 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      resources :bookings, only: [:create, :show] do
+        member do
+          post :payment
+          post :confirm
+        end
+      end
+
       resources :customers, only: [:create]
 
       resources :performances, only: [:index, :show] do

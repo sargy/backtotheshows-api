@@ -37,6 +37,21 @@ Given('I have an active session') do
   header 'Authorization', "Bearer #{@token}"
 end
 
+Given('I have an active session with customer information') do
+  @customer = create(:customer, is_guest: true)
+  @session  = Session.create!(
+    jti:          SecureRandom.uuid,
+    data:         { is_guest: @customer.is_guest, customer_id: @customer.id, email_address: @customer.email_address, first_name: @customer.first_name, last_name: @customer.last_name },
+    last_seen_at: Time.current,
+    expires_at:   30.minutes.from_now
+  )
+  @token = JsonWebToken.encode(
+    jti:     @session.jti,
+    exp:     30.minutes.from_now.to_i
+  )
+  header 'Authorization', "Bearer #{@token}"
+end
+
 Then('the response status should be {int}') do |status|
   expect(last_response.status).to eq(status)
 end
@@ -59,4 +74,8 @@ end
 
 Then('the response error code should be {string}') do |code|
   expect(@json['code']).to eq(code)
+end
+
+Then('the response message should be {string}') do |message|
+  expect(@json['message']).to eq(message)
 end

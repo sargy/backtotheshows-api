@@ -9,8 +9,8 @@ class Booking < ApplicationRecord
   STATUSES         = %w[pending confirmed cancelled].freeze
   DELIVERY_METHODS = %w[email print collect].freeze
 
-  before_create :set_booking_reference
-  before_create :set_booked_at
+  before_validation :set_booking_reference, on: :create
+  before_validation :set_booked_at, on: :create
 
   validates :booking_reference, presence: true, uniqueness: true
   validates :booking_status,    presence: true,

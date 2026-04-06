@@ -110,10 +110,6 @@ Then('the response status field should be {string}') do |status|
   expect(@json['status']).to eq(status)
 end
 
-Then('the response message should be {string}') do |message|
-  expect(@json['message']).to eq(message)
-end
-
 Then('the response should include the seat id') do
   expect(@json['seat_id']).to eq(@seat.id)
 end

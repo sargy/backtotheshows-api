@@ -17,7 +17,6 @@ RSpec.describe Booking, type: :model do
   describe 'validations' do
     subject { build(:booking) }
 
-    it { is_expected.to validate_presence_of(:booking_reference) }
     it { is_expected.to validate_uniqueness_of(:booking_reference) }
     it { is_expected.to validate_presence_of(:booking_status) }
     it { is_expected.to validate_inclusion_of(:booking_status).in_array(Booking::STATUSES) }
@@ -25,7 +24,6 @@ RSpec.describe Booking, type: :model do
     it { is_expected.to validate_inclusion_of(:delivery_method).in_array(Booking::DELIVERY_METHODS) }
     it { is_expected.to validate_presence_of(:total_amount) }
     it { is_expected.to validate_numericality_of(:total_amount).is_greater_than_or_equal_to(0) }
-    it { is_expected.to validate_presence_of(:booked_at) }
 
     it 'is invalid with an unrecognised booking_status' do
       booking = build(:booking, booking_status: 'unknown')

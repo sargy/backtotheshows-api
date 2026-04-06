@@ -58,6 +58,7 @@ group :development, :test do
   gem 'faker'
 
   gem 'simplecov', require: false
+  gem 'concurrent-ruby'
 end
 
 group :test do

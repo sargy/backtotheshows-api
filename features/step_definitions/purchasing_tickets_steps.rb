@@ -1,66 +1,64 @@
+def performance_summary(performance)
+  {
+    id:                   performance.id,
+    performance_datetime: performance.performance_datetime,
+    doors_open_datetime:  performance.doors_open_datetime,
+    status:               performance.status,
+    show: {
+      id:               performance.show.id,
+      title:            performance.show.title,
+      age_guidance:     performance.show.age_guidance,
+      duration_minutes: performance.show.duration_minutes
+    },
+    venue: {
+      id:      performance.venue.id,
+      name:    performance.venue.name,
+      address: performance.venue.address
+    }
+  }
+end
 
-      def performance_summary(performance)
-        {
-          id:                   performance.id,
-          performance_datetime: performance.performance_datetime,
-          doors_open_datetime:  performance.doors_open_datetime,
-          status:               performance.status,
-          show: {
-            id:               performance.show.id,
-            title:            performance.show.title,
-            age_guidance:     performance.show.age_guidance,
-            duration_minutes: performance.show.duration_minutes
-          },
-          venue: {
-            id:      performance.venue.id,
-            name:    performance.venue.name,
-            address: performance.venue.address
-          }
-        }
-      end
+def performance_detail(performance)
+  {
+    id:                   performance.id,
+    performance_datetime: performance.performance_datetime,
+    doors_open_datetime:  performance.doors_open_datetime,
+    status:               performance.status,
+    show: {
+      id:               performance.show.id,
+      title:            performance.show.title,
+      description:      performance.show.description,
+      age_guidance:     performance.show.age_guidance,
+      duration_minutes: performance.show.duration_minutes
+    },
+    venue: {
+      id:       performance.venue.id,
+      name:     performance.venue.name,
+      address:  performance.venue.address,
+      capacity: performance.venue.capacity
+    }
+  }
+end
 
-      def performance_detail(performance)
-        {
-          id:                   performance.id,
-          performance_datetime: performance.performance_datetime,
-          doors_open_datetime:  performance.doors_open_datetime,
-          status:               performance.status,
-          show: {
-            id:               performance.show.id,
-            title:            performance.show.title,
-            description:      performance.show.description,
-            age_guidance:     performance.show.age_guidance,
-            duration_minutes: performance.show.duration_minutes
-          },
-          venue: {
-            id:       performance.venue.id,
-            name:     performance.venue.name,
-            address:  performance.venue.address,
-            capacity: performance.venue.capacity
-          }
-        }
-      end
-
-      def seat_response(seat)
-        {
-          id:                  seat.id,
-          row_label:           seat.row_label,
-          seat_number:         seat.seat_number,
-          is_accessible:       seat.is_accessible,
-          has_restricted_view: seat.has_restricted_view,
-          notes:               seat.notes,
-          section: {
-            name:         seat.section_name,
-            section_type: seat.section_type
-          },
-          pricing: {
-            price_band: seat.price_band_name,
-            price:      seat.price.to_f,
-            currency:   seat.currency
-          }
-        }
-      end
-
+def seat_response(seat)
+  {
+    id:                  seat.id,
+    row_label:           seat.row_label,
+    seat_number:         seat.seat_number,
+    is_accessible:       seat.is_accessible,
+    has_restricted_view: seat.has_restricted_view,
+    notes:               seat.notes,
+    section: {
+      name:         seat.section_name,
+      section_type: seat.section_type
+    },
+    pricing: {
+      price_band: seat.price_band_name,
+      price:      seat.price.to_f,
+      currency:   seat.currency
+    }
+  }
+end
 
 Given('tickets are on sale') do
   load Rails.root.join('db/seeds.rb')

@@ -10,42 +10,53 @@ module Api
       # POST /api/v1/performances/:performance_id/seats/:seat_id/hold
       def create
         SeatAvailability.transaction do
-          @availability = SeatAvailability.find_or_initialize_by(
-            seat:        @seat,
-            performance: @performance
-          )
 
-          # Lock the row if it already exists to prevent race conditions
-          @availability.lock! if @availability.persisted?
+          # Use insert_or_find pattern to avoid the race on creation
+          begin
+            @availability = SeatAvailability.find_or_create_by!(
+              seat:        @seat,
+              performance: @performance
+            ) do |sa|
+              sa.status = 'available'
+            end
+          rescue ActiveRecord::RecordNotUnique
+            # The other thread won the race to create — find what they created
+            @availability = SeatAvailability.find_by!(
+              seat:        @seat,
+              performance: @performance
+            )
+          end
+
+          # Now lock the row — it definitely exists at this point
+          @availability.lock!
 
           if @availability.status == 'sold'
             return render json: {
               error: 'This seat has already been sold',
               code:  'SEAT_SOLD'
-            }, status: :unprocessable_content
+            }, status: :unprocessable_entity
           end
 
           if @availability.status == 'held' &&
-             !@availability.expired? &&
-             @availability.held_by_session_id != current_jti
+            !@availability.expired? &&
+            @availability.held_by_session_id != current_jti
             return render json: {
               error: 'This seat is currently held by another session',
               code:  'SEAT_HELD'
             }, status: :conflict
           end
 
-          @availability.assign_attributes(
-            status:               'held',
-            held_until:           HOLD_DURATION_MINUTES.minutes.from_now,
-            held_by_session_id:   current_jti
+          @availability.update!(
+            status:             'held',
+            held_until:         HOLD_DURATION_MINUTES.minutes.from_now,
+            held_by_session_id: current_jti
           )
-
-          @availability.save!
         end
 
         render json: hold_response(@availability), status: :created
+
       rescue ActiveRecord::RecordInvalid => e
-        render json: { error: e.message }, status: :unprocessable_content
+        render json: { error: e.message }, status: :unprocessable_entity
       end
 
       # DELETE /api/v1/performances/:performance_id/seats/:seat_id/hold

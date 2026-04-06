@@ -437,6 +437,7 @@ DEPENDENCIES
   bootsnap
   brakeman
   bundler-audit
+  concurrent-ruby
   cucumber-rails
   database_cleaner-active_record
   debug
